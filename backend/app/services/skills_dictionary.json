@@ -1,0 +1,74 @@
+{
+  "programming_languages": [
+    {"name": "Python", "aliases": ["python"]},
+    {"name": "Java", "aliases": ["java"]},
+    {"name": "JavaScript", "aliases": ["javascript", "ecmascript"]},
+    {"name": "TypeScript", "aliases": ["typescript"]},
+    {"name": "C", "aliases": ["c"]},
+    {"name": "C++", "aliases": ["c++", "cpp"]},
+    {"name": "C#", "aliases": ["c#", "csharp"]},
+    {"name": "Go", "aliases": ["golang"]},
+    {"name": "Rust", "aliases": ["rust"]},
+    {"name": "PHP", "aliases": ["php"]},
+    {"name": "Ruby", "aliases": ["ruby"]},
+    {"name": "SQL", "aliases": ["sql"]}
+  ],
+  "web_and_frameworks": [
+    {"name": "HTML", "aliases": ["html", "html5"]},
+    {"name": "CSS", "aliases": ["css", "css3"]},
+    {"name": "React", "aliases": ["react", "reactjs", "react.js"]},
+    {"name": "Angular", "aliases": ["angular", "angularjs"]},
+    {"name": "Vue.js", "aliases": ["vue", "vuejs", "vue.js"]},
+    {"name": "Next.js", "aliases": ["nextjs", "next.js"]},
+    {"name": "Node.js", "aliases": ["nodejs", "node.js"]},
+    {"name": "Express.js", "aliases": ["express", "expressjs", "express.js"]},
+    {"name": "Flask", "aliases": ["flask"]},
+    {"name": "Django", "aliases": ["django"]},
+    {"name": "FastAPI", "aliases": ["fastapi"]},
+    {"name": "Spring Boot", "aliases": ["spring boot"]},
+    {"name": "Tailwind CSS", "aliases": ["tailwind", "tailwind css", "tailwindcss"]},
+    {"name": "REST API", "aliases": ["rest api", "rest apis", "restful api", "restful apis"]},
+    {"name": "GraphQL", "aliases": ["graphql"]}
+  ],
+  "databases": [
+    {"name": "MySQL", "aliases": ["mysql"]},
+    {"name": "PostgreSQL", "aliases": ["postgresql", "postgres"]},
+    {"name": "SQLite", "aliases": ["sqlite"]},
+    {"name": "MongoDB", "aliases": ["mongodb", "mongo"]},
+    {"name": "Redis", "aliases": ["redis"]},
+    {"name": "SQLAlchemy", "aliases": ["sqlalchemy"]}
+  ],
+  "tools_and_cloud": [
+    {"name": "Git", "aliases": ["git"]},
+    {"name": "GitHub", "aliases": ["github"]},
+    {"name": "Docker", "aliases": ["docker"]},
+    {"name": "Kubernetes", "aliases": ["kubernetes", "k8s"]},
+    {"name": "Linux", "aliases": ["linux"]},
+    {"name": "AWS", "aliases": ["aws", "amazon web services"]},
+    {"name": "Azure", "aliases": ["azure", "microsoft azure"]},
+    {"name": "Google Cloud", "aliases": ["google cloud", "gcp"]},
+    {"name": "CI/CD", "aliases": ["ci/cd", "cicd"]},
+    {"name": "Cloud Computing", "aliases": ["cloud computing"]}
+  ],
+  "data_and_testing": [
+    {"name": "Machine Learning", "aliases": ["machine learning"]},
+    {"name": "Data Analysis", "aliases": ["data analysis", "data analytics"]},
+    {"name": "Pandas", "aliases": ["pandas"]},
+    {"name": "NumPy", "aliases": ["numpy"]},
+    {"name": "Scikit-learn", "aliases": ["scikit-learn", "sklearn"]},
+    {"name": "TensorFlow", "aliases": ["tensorflow"]},
+    {"name": "PyTorch", "aliases": ["pytorch"]},
+    {"name": "Testing", "aliases": ["testing", "unit testing", "automated testing"]},
+    {"name": "Pytest", "aliases": ["pytest"]},
+    {"name": "Vitest", "aliases": ["vitest"]},
+    {"name": "Jest", "aliases": ["jest"]}
+  ],
+  "soft_skills": [
+    {"name": "Communication", "aliases": ["communication"]},
+    {"name": "Teamwork", "aliases": ["teamwork"]},
+    {"name": "Collaboration", "aliases": ["collaboration"]},
+    {"name": "Leadership", "aliases": ["leadership"]},
+    {"name": "Problem Solving", "aliases": ["problem solving", "problem-solving"]},
+    {"name": "Agile", "aliases": ["agile", "scrum"]}
+  ]
+}
