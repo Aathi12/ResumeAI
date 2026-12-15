@@ -42,7 +42,14 @@ describe("LandingPage & Routing", () => {
     expect(screen.getByText(/Page not found/i)).toBeInTheDocument();
   });
 
-  it("does not leak unused Phase 1 api helper", () => {
+  it("does not leak unused Phase 1 api helper and normalizes production API base URLs", () => {
     expect(typeof api.fetchHealthStatus).toBe("function");
+    expect(api.resolveApiBaseUrl("https://resumeai-api.onrender.com", "/api")).toBe(
+      "https://resumeai-api.onrender.com/api"
+    );
+    expect(api.resolveApiBaseUrl("https://resumeai-api.onrender.com/api/", "/api")).toBe(
+      "https://resumeai-api.onrender.com/api"
+    );
+    expect(api.resolveApiBaseUrl("", "/api")).toBe("/api");
   });
 });

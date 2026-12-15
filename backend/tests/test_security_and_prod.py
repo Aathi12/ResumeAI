@@ -1,6 +1,7 @@
 import pytest
 
 from app import create_app
+from config import normalize_mysql_url
 
 
 def test_security_headers_and_cors_expose_headers(client):
@@ -18,7 +19,7 @@ def test_security_headers_and_cors_expose_headers(client):
     assert "no-store" in (login_resp.headers.get("Cache-Control") or "")
 
 
-def test_production_config_requires_secrets_and_disables_debug():
+def test_production_config_requires_secrets_disables_debug_and_blocks_wildcard_cors():
     with pytest.raises(RuntimeError):
         create_app(
             "production",
@@ -29,14 +30,37 @@ def test_production_config_requires_secrets_and_disables_debug():
             },
         )
 
+    with pytest.raises(RuntimeError):
+        create_app(
+            "production",
+            config_overrides={
+                "SECRET_KEY": "a" * 32,
+                "JWT_SECRET_KEY": "b" * 32,
+                "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
+                "CORS_ORIGINS": ["*"],
+            },
+        )
+
     prod_app = create_app(
         "production",
         config_overrides={
             "SECRET_KEY": "a" * 32,
             "JWT_SECRET_KEY": "b" * 32,
             "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
+            "CORS_ORIGINS": ["https://resumeai-app.vercel.app"],
         },
     )
     assert prod_app.config["DEBUG"] is False
     assert prod_app.config["TESTING"] is False
     assert prod_app.config["TRUST_PROXY_HEADERS"] is True
+
+
+def test_normalize_mysql_url_converts_scheme_to_pymysql():
+    assert (
+        normalize_mysql_url("mysql://user:pass@host.example:3306/resumeai_db")
+        == "mysql+pymysql://user:pass@host.example:3306/resumeai_db"
+    )
+    assert (
+        normalize_mysql_url("mysql+pymysql://user:pass@host.example:3306/resumeai_db")
+        == "mysql+pymysql://user:pass@host.example:3306/resumeai_db"
+    )

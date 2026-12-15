@@ -30,13 +30,18 @@ import type {
 } from "../types/analysis";
 import { clearAccessToken, getAccessToken } from "../utils/tokenStorage";
 
-const DEFAULT_API_BASE_URL = import.meta.env.DEV
-  ? "http://127.0.0.1:5000/api"
-  : "/api";
+export function resolveApiBaseUrl(
+  rawUrl = import.meta.env.VITE_API_BASE_URL,
+  fallback = import.meta.env.DEV ? "http://127.0.0.1:5000/api" : "/api"
+): string {
+  const cleaned = (rawUrl || "").trim().replace(/\/+$/, "");
+  if (!cleaned) {
+    return fallback;
+  }
+  return cleaned.endsWith("/api") ? cleaned : `${cleaned}/api`;
+}
 
-const API_BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL || DEFAULT_API_BASE_URL
-).replace(/\/+$/, "");
+const API_BASE_URL = resolveApiBaseUrl();
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,

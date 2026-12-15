@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: resumeai-backend
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --config gunicorn.conf.py wsgi:app
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: FLASK_APP
+        value: wsgi.py
+      - key: FLASK_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: MAX_CONTENT_LENGTH
+        value: "5242880"
+      - key: UPLOAD_FOLDER
+        value: uploads
+      - key: RATELIMIT_STORAGE_URI
+        value: memory://

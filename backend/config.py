@@ -13,12 +13,22 @@ load_dotenv(ROOT_DIR / ".env")
 
 
 def _parse_cors_origins(raw_origins: str) -> list[str]:
-    return [origin.strip() for origin in raw_origins.split(",") if origin.strip()]
+    return [origin.strip().rstrip("/") for origin in raw_origins.split(",") if origin.strip()]
+
+
+def normalize_mysql_url(raw_url: str | None) -> str | None:
+    """Ensure mysql:// URLs use the PyMySQL driver and preserve query parameters."""
+    if not raw_url:
+        return None
+    cleaned = raw_url.strip()
+    if cleaned.startswith("mysql://"):
+        return "mysql+pymysql://" + cleaned[len("mysql://"):]
+    return cleaned
 
 
 def _build_mysql_uri_from_env() -> str | None:
     """Build SQLAlchemy MySQL URI from environment variables without hardcoded secrets."""
-    direct_url = os.getenv("DATABASE_URL")
+    direct_url = normalize_mysql_url(os.getenv("DATABASE_URL"))
     if direct_url:
         return direct_url
 
@@ -31,9 +41,25 @@ def _build_mysql_uri_from_env() -> str | None:
     if db_user and db_password is not None:
         encoded_user = quote_plus(db_user)
         encoded_password = quote_plus(db_password)
-        return f"mysql+pymysql://{encoded_user}:{encoded_password}@{db_host}:{db_port}/{db_name}"
+        return (
+            f"mysql+pymysql://{encoded_user}:{encoded_password}"
+            f"@{db_host}:{db_port}/{db_name}?charset=utf8mb4"
+        )
 
     return None
+
+
+def _build_mysql_connect_args(timeout_seconds: int) -> dict:
+    connect_args: dict[str, object] = {
+        "connect_timeout": timeout_seconds,
+        "charset": "utf8mb4",
+    }
+    ssl_ca = os.getenv("MYSQL_SSL_CA", "").strip()
+    if ssl_ca:
+        connect_args["ssl"] = {"ca": ssl_ca}
+    elif os.getenv("MYSQL_SSL_REQUIRED", "").strip().lower() in {"1", "true", "yes"}:
+        connect_args["ssl"] = {"ssl_mode": "REQUIRED"}
+    return connect_args
 
 
 class BaseConfig:
@@ -54,7 +80,7 @@ class BaseConfig:
         {
             "pool_pre_ping": True,
             "pool_recycle": 280,
-            "connect_args": {"connect_timeout": 2},
+            "connect_args": _build_mysql_connect_args(2),
         }
         if (SQLALCHEMY_DATABASE_URI or "").startswith("mysql")
         else {}
@@ -102,7 +128,7 @@ class ProductionConfig(BaseConfig):
             "pool_recycle": 280,
             "pool_size": int(os.getenv("DB_POOL_SIZE", "5")),
             "max_overflow": int(os.getenv("DB_MAX_OVERFLOW", "10")),
-            "connect_args": {"connect_timeout": 5},
+            "connect_args": _build_mysql_connect_args(5),
         }
         if (BaseConfig.SQLALCHEMY_DATABASE_URI or "").startswith("mysql")
         else {}

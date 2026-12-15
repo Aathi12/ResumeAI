@@ -77,6 +77,17 @@ def _validate_runtime_config(app: Flask) -> None:
             "SECRET_KEY and JWT_SECRET_KEY should each be at least 32 characters in production."
         )
 
+    cors_origins = app.config.get("CORS_ORIGINS") or []
+    if is_production:
+        if "*" in cors_origins:
+            raise RuntimeError(
+                "Wildcard CORS origin '*' is not permitted in production with credentials enabled."
+            )
+        if not cors_origins:
+            app.logger.warning(
+                "CORS_ORIGINS is empty in production. Set CORS_ORIGINS to your deployed frontend URL."
+            )
+
 
 def _register_extensions(app: Flask) -> None:
     db.init_app(app)
