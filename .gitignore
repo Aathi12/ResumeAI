@@ -53,3 +53,6 @@ Thumbs.db
 .idea/
 *.swp
 *.swo
+
+# Local TLS certificates
+backend/certs/
