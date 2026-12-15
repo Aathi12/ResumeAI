@@ -1,4 +1,5 @@
 import os
+import ssl
 from datetime import timedelta
 from pathlib import Path
 from urllib.parse import quote_plus
@@ -55,10 +56,14 @@ def _build_mysql_connect_args(timeout_seconds: int) -> dict:
         "charset": "utf8mb4",
     }
     ssl_ca = os.getenv("MYSQL_SSL_CA", "").strip()
+    ssl_required = os.getenv("MYSQL_SSL_REQUIRED", "").strip().lower() in {"1", "true", "yes"}
     if ssl_ca:
         connect_args["ssl"] = {"ca": ssl_ca}
-    elif os.getenv("MYSQL_SSL_REQUIRED", "").strip().lower() in {"1", "true", "yes"}:
-        connect_args["ssl"] = {"ssl_mode": "REQUIRED"}
+    elif ssl_required:
+        ctx = ssl.create_default_context()
+        ctx.check_hostname = True
+        ctx.verify_mode = ssl.CERT_REQUIRED
+        connect_args["ssl"] = ctx
     return connect_args
 
 

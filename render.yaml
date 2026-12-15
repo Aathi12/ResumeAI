@@ -19,6 +19,10 @@ services:
         generateValue: true
       - key: DATABASE_URL
         sync: false
+      - key: MYSQL_SSL_REQUIRED
+        value: "true"
+      - key: MYSQL_SSL_CA
+        value: /etc/ssl/certs/ca-certificates.crt
       - key: CORS_ORIGINS
         sync: false
       - key: MAX_CONTENT_LENGTH

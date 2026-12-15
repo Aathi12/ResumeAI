@@ -1,7 +1,8 @@
+import ssl
 import pytest
 
 from app import create_app
-from config import normalize_mysql_url
+from config import _build_mysql_connect_args, normalize_mysql_url
 
 
 def test_security_headers_and_cors_expose_headers(client):
@@ -64,3 +65,18 @@ def test_normalize_mysql_url_converts_scheme_to_pymysql():
         normalize_mysql_url("mysql+pymysql://user:pass@host.example:3306/resumeai_db")
         == "mysql+pymysql://user:pass@host.example:3306/resumeai_db"
     )
+
+
+def test_mysql_tls_connect_args_support_ca_path_and_strict_default_context(monkeypatch):
+    monkeypatch.setenv("MYSQL_SSL_CA", "/etc/ssl/certs/ca-certificates.crt")
+    monkeypatch.delenv("MYSQL_SSL_REQUIRED", raising=False)
+    args_with_ca = _build_mysql_connect_args(5)
+    assert args_with_ca["ssl"] == {"ca": "/etc/ssl/certs/ca-certificates.crt"}
+    assert args_with_ca["charset"] == "utf8mb4"
+
+    monkeypatch.delenv("MYSQL_SSL_CA", raising=False)
+    monkeypatch.setenv("MYSQL_SSL_REQUIRED", "true")
+    args_with_ctx = _build_mysql_connect_args(5)
+    assert isinstance(args_with_ctx["ssl"], ssl.SSLContext)
+    assert args_with_ctx["ssl"].verify_mode == ssl.CERT_REQUIRED
+    assert args_with_ctx["ssl"].check_hostname is True
