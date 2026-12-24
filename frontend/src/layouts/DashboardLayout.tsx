@@ -6,6 +6,7 @@ import { Sidebar } from "../components/layout/Sidebar";
 const ROUTE_TITLES: Record<string, string> = {
   "/dashboard": "Dashboard",
   "/analyzer": "Resume Analyzer",
+  "/generator": "AI Resume Generator",
   "/resumes": "My Resumes",
   "/jobs": "Job Descriptions",
   "/history": "Analysis History",

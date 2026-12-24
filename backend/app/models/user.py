@@ -43,6 +43,12 @@ class User(db.Model):
         cascade="all, delete-orphan",
         lazy="dynamic",
     )
+    generated_resumes = db.relationship(
+        "GeneratedResume",
+        back_populates="user",
+        cascade="all, delete-orphan",
+        lazy="dynamic",
+    )
 
     def set_password(self, password: str) -> None:
         """Hash and store the user's password using Werkzeug."""

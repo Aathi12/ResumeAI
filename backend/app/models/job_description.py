@@ -44,6 +44,11 @@ class JobDescription(db.Model):
         back_populates="job_description",
         lazy="dynamic",
     )
+    generated_resumes = db.relationship(
+        "GeneratedResume",
+        back_populates="job_description",
+        lazy="dynamic",
+    )
 
     def to_dict(self) -> dict[str, object]:
         """Serialize job description fields safely."""

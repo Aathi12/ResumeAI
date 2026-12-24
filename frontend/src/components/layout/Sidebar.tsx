@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   Settings,
   Sparkles,
+  Wand2,
   X,
 } from "lucide-react";
 
@@ -22,6 +23,7 @@ export interface SidebarNavItem {
 export const DASHBOARD_NAV_ITEMS: SidebarNavItem[] = [
   { label: "Dashboard", to: "/dashboard", icon: LayoutDashboard },
   { label: "Resume Analyzer", to: "/analyzer", icon: Sparkles },
+  { label: "AI Resume Generator", to: "/generator", icon: Wand2 },
   { label: "My Resumes", to: "/resumes", icon: FileText },
   { label: "Job Descriptions", to: "/jobs", icon: Briefcase },
   { label: "Analysis History", to: "/history", icon: History },

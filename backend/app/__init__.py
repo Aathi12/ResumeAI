@@ -7,6 +7,7 @@ from config import get_config
 from app.extensions import cors, db, jwt, limiter, migrate
 from app.routes.analysis import analysis_bp
 from app.routes.auth import auth_bp
+from app.routes.generator import generator_bp
 from app.routes.health import health_bp
 from app.routes.jobs import jobs_bp
 from app.routes.resumes import resumes_bp
@@ -114,6 +115,7 @@ def _register_blueprints(app: Flask) -> None:
     app.register_blueprint(resumes_bp, url_prefix="/api/resumes")
     app.register_blueprint(jobs_bp, url_prefix="/api/jobs")
     app.register_blueprint(analysis_bp, url_prefix="/api/analysis")
+    app.register_blueprint(generator_bp, url_prefix="/api/generator")
 
 
 def _register_security_headers(app: Flask) -> None:
@@ -122,8 +124,13 @@ def _register_security_headers(app: Flask) -> None:
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
         response.headers.setdefault("X-Frame-Options", "DENY")
         response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
-        if request.path.startswith("/api/auth/") or request.path.endswith("/report"):
-            response.headers.setdefault("Cache-Control", "no-store")
+        if (
+            request.path.startswith("/api/auth/")
+            or request.path.endswith("/report")
+            or request.path.endswith("/pdf")
+            or request.path.endswith("/docx")
+        ):
+            response.headers["Cache-Control"] = "no-store"
         return response
 
 

@@ -28,6 +28,14 @@ import type {
   AnalysisResultData,
   SingleAnalysisResponse,
 } from "../types/analysis";
+import type {
+  GenerateResumeRequest,
+  GenerateResumeResponse,
+  GeneratedResumeDetail,
+  ListGeneratedResumesResponse,
+  SingleGeneratedResumeResponse,
+  UpdateGeneratedResumeRequest,
+} from "../types/generator";
 import { clearAccessToken, getAccessToken } from "../utils/tokenStorage";
 
 export function resolveApiBaseUrl(
@@ -227,26 +235,37 @@ export async function deleteAnalysis(id: number): Promise<{ message: string }> {
 
 function extractFilenameFromDisposition(
   disposition: string | undefined,
-  fallbackId: number
+  fallbackName: string,
+  requiredExtension: string
 ): string {
-  const fallback = `resumeai-report-${fallbackId}.pdf`;
-  if (!disposition) return fallback;
+  if (!disposition) return fallbackName;
   const match = /filename\*?=(?:UTF-8''|"?)([^";\n]+)"?/i.exec(disposition);
-  if (!match || !match[1]) return fallback;
-  const rawName = match[1].trim().split(/[\\/]/).pop() || fallback;
-  return rawName.toLowerCase().endsWith(".pdf") ? rawName : `${rawName}.pdf`;
+  if (!match || !match[1]) return fallbackName;
+  const rawName = match[1].trim().split(/[\\/]/).pop() || fallbackName;
+  const ext = requiredExtension.startsWith(".")
+    ? requiredExtension
+    : `.${requiredExtension}`;
+  return rawName.toLowerCase().endsWith(ext.toLowerCase())
+    ? rawName
+    : `${rawName}${ext}`;
 }
 
-export async function downloadAnalysisReport(
-  analysisId: number
+async function downloadBlobFile(
+  endpoint: string,
+  fallbackFilename: string,
+  requiredExtension: string
 ): Promise<{ blob: Blob; filename: string }> {
   try {
-    const response = await apiClient.get<Blob>(`/analysis/${analysisId}/report`, {
+    const response = await apiClient.get<Blob>(endpoint, {
       responseType: "blob",
       timeout: 30000,
     });
     const disposition = response.headers?.["content-disposition"] as string | undefined;
-    const filename = extractFilenameFromDisposition(disposition, analysisId);
+    const filename = extractFilenameFromDisposition(
+      disposition,
+      fallbackFilename,
+      requiredExtension
+    );
     return {
       blob: response.data,
       filename,
@@ -267,4 +286,84 @@ export async function downloadAnalysisReport(
     }
     throw error;
   }
+}
+
+export async function downloadAnalysisReport(
+  analysisId: number
+): Promise<{ blob: Blob; filename: string }> {
+  return downloadBlobFile(
+    `/analysis/${analysisId}/report`,
+    `resumeai-report-${analysisId}.pdf`,
+    ".pdf"
+  );
+}
+
+export async function generateTailoredResume(
+  payload: GenerateResumeRequest
+): Promise<GenerateResumeResponse> {
+  const response = await apiClient.post<GenerateResumeResponse>(
+    "/generator/generate",
+    payload,
+    { timeout: 30000 }
+  );
+  return response.data;
+}
+
+export async function fetchGeneratedResumes(params?: {
+  q?: string;
+  page?: number;
+  per_page?: number;
+}): Promise<ListGeneratedResumesResponse> {
+  const response = await apiClient.get<ListGeneratedResumesResponse>("/generator", {
+    params,
+  });
+  return response.data;
+}
+
+export async function fetchGeneratedResumeById(
+  id: number
+): Promise<GeneratedResumeDetail> {
+  const response = await apiClient.get<SingleGeneratedResumeResponse>(
+    `/generator/${id}`
+  );
+  return response.data.generated_resume;
+}
+
+export async function updateGeneratedResume(
+  id: number,
+  payload: UpdateGeneratedResumeRequest
+): Promise<GenerateResumeResponse> {
+  const response = await apiClient.put<GenerateResumeResponse>(
+    `/generator/${id}`,
+    payload,
+    { timeout: 30000 }
+  );
+  return response.data;
+}
+
+export async function deleteGeneratedResume(
+  id: number
+): Promise<{ message: string }> {
+  const response = await apiClient.delete<{ message: string }>(`/generator/${id}`);
+  return response.data;
+}
+
+export async function downloadGeneratedResumePdf(
+  generatedId: number
+): Promise<{ blob: Blob; filename: string }> {
+  return downloadBlobFile(
+    `/generator/${generatedId}/pdf`,
+    `resumeai-ats-${generatedId}.pdf`,
+    ".pdf"
+  );
+}
+
+export async function downloadGeneratedResumeDocx(
+  generatedId: number
+): Promise<{ blob: Blob; filename: string }> {
+  return downloadBlobFile(
+    `/generator/${generatedId}/docx`,
+    `resumeai-ats-${generatedId}.docx`,
+    ".docx"
+  );
 }

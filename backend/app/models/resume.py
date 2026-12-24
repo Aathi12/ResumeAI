@@ -33,6 +33,11 @@ class Resume(db.Model):
 
     user = db.relationship("User", back_populates="resumes")
     analyses = db.relationship("ResumeAnalysis", back_populates="resume", lazy="dynamic")
+    generated_resumes = db.relationship(
+        "GeneratedResume",
+        back_populates="original_resume",
+        lazy="dynamic",
+    )
 
     @property
     def extraction_status(self) -> str:
